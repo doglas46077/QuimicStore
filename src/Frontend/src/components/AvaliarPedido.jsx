@@ -62,7 +62,7 @@ function EstrelasClicaveis({ valor, tam, onEscolher, desabilitado }) {
 }
 
 // ---------------------------------------------------------------------------
-// Formulário (estrelas + comentário + botão), usado na experiência e em cada produto
+// Formulário de avaliação de produto (estrelas, comentário e botão).
 // ---------------------------------------------------------------------------
 function FormAvaliacao({ pergunta, placeholder, tamEstrela, linhas, dados, enviando, erro, onNota, onTexto, onEnviar }) {
     const pronto = dados.nota > 0 && !enviando; // o comentário é opcional, a nota não
@@ -127,11 +127,11 @@ function mensagemDeErro(dados, padrao) {
 // ---------------------------------------------------------------------------
 // Janela
 // ---------------------------------------------------------------------------
-// avaliacao = { experiencia: {nota, comentario} | null, produtos: [{produto_id, nota, comentario}], concluida: bool }
+// avaliacao = { produtos: [{produto_id, nota, comentario}], concluida: bool }
 // onAtualizar recebe uma função (anterior) => novo, igual ao setState do componente pai
 export default function ModalAvaliacaoPedido({ aberto, onFechar, pedido, avaliacao, onAtualizar, onSessaoExpirada }) {
     const [passo, setPasso] = useState(() =>
-        avaliacao.concluida ? "fim" : avaliacao.experiencia || avaliacao.produtos.length > 0 ? "produtos" : "experiencia"
+        avaliacao.concluida ? "fim" : "produtos"
     );
     const [rascunhos, setRascunhos] = useState({});
     const [enviando, setEnviando] = useState(null);
@@ -189,13 +189,6 @@ export default function ModalAvaliacaoPedido({ aberto, onFechar, pedido, avaliac
         if (d.nota < 1 || enviando) return;
 
         const comentario = d.texto.trim() || null;
-
-        // Experiência: o back não tem rota para isso, fica salva no navegador
-        if (g === "exp") {
-            onAtualizar((a) => ({ ...a, experiencia: { nota: d.nota, comentario } }));
-            setPasso("produtos");
-            return;
-        }
 
         // Produto: usa a rota que já existe
         const produtoId = Number(g.slice(1));
@@ -315,42 +308,10 @@ export default function ModalAvaliacaoPedido({ aberto, onFechar, pedido, avaliac
 
     let conteudo;
 
-    if (passo === "experiencia") {
-        conteudo = (
-            <>
-                {cabecalho("Avalie sua experiência", "Sua opinião é importante para nós!")}
-                <FormAvaliacao
-                    pergunta="Como você avalia sua experiência com a QuimicStore?"
-                    placeholder="Conte como foi comprar na QuimicStore..."
-                    tamEstrela={28}
-                    linhas={4}
-                    dados={rascunho("exp")}
-                    enviando={enviando === "exp"}
-                    erro={erros.exp}
-                    onNota={(n) => mudarRascunho("exp", { nota: n })}
-                    onTexto={(t) => mudarRascunho("exp", { texto: t })}
-                    onEnviar={() => enviar("exp")}
-                />
-                <p className="mt-3 text-center text-xs text-slate-500">Sua avaliação ajuda a melhorar a QuimicStore.</p>
-                <button
-                    type="button"
-                    onClick={() => setPasso("produtos")}
-                    className="mx-auto mt-2 block cursor-pointer text-xs font-semibold text-slate-500 underline hover:text-slate-700"
-                >
-                    Pular esta etapa
-                </button>
-            </>
-        );
-    } else if (passo === "produtos") {
+    if (passo === "produtos") {
         conteudo = (
             <>
                 {cabecalho("Avalie os produtos", "Conte o que achou de cada produto do seu pedido.")}
-
-                {avaliacao.experiencia && (
-                    <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
-                        Obrigado! Sua avaliação da experiência foi enviada.
-                    </p>
-                )}
 
                 <p className="mb-3 text-xs font-semibold text-slate-500">
                     {avaliados} de {produtos.length} produtos avaliados

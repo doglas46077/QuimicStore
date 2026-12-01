@@ -40,15 +40,14 @@ function formatarDataRetirada(valor) {
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
-// O back só guarda avaliação de produto, então o progresso da avaliação do pedido
-// (experiência, produtos avaliados e "concluir") fica no navegador, por usuário e pedido.
+// O progresso da avaliação dos produtos e a conclusão ficam no navegador, por usuário e pedido.
 function chaveAvaliacao(pedidoId) {
     const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
     return `avaliacao-pedido:${usuario?.id ?? "anonimo"}:${pedidoId}`;
 }
 
 function lerAvaliacao(pedidoId) {
-    const vazio = { experiencia: null, produtos: [], concluida: false };
+    const vazio = { produtos: [], concluida: false };
 
     try {
         const guardado = JSON.parse(localStorage.getItem(chaveAvaliacao(pedidoId)) || "null");
@@ -74,7 +73,7 @@ export default function SectionPedidoDetalhes() {
             ? { fundo: "bg-emerald-200", texto: "text-emerald-600", badge: "bg-emerald-600", Icone: CheckCircle }
             : { fundo: "bg-red-200", texto: "text-red-600", badge: "bg-red-600", Icone: X };
     const dataStatus = pedido?.status_atualizado_em ?? pedido?.status_updated_at ?? pedido?.updated_at;
-    // avaliação do pedido: { experiencia, produtos, concluida } (null = ainda carregando)
+    // avaliação do pedido: { produtos, concluida } (null = ainda carregando)
     const [avaliacao, setAvaliacao] = useState(null);
     const [avaliando, setAvaliando] = useState(false);
 
@@ -160,7 +159,7 @@ export default function SectionPedidoDetalhes() {
     const totalProdutos = new Set(itens.map((item) => item.produto_id)).size;
     const produtosAvaliados = avaliacao?.produtos?.length ?? 0;
     const avaliacaoConcluida = !!avaliacao?.concluida;
-    const avaliacaoEmAndamento = !!avaliacao?.experiencia || produtosAvaliados > 0;
+    const avaliacaoEmAndamento = produtosAvaliados > 0;
     const subtotal = itens.reduce((soma, item) => soma + item.quantidade * item.preco_unitario_na_hora_da_compra, 0);
 
     return (
@@ -348,7 +347,7 @@ export default function SectionPedidoDetalhes() {
                                             <p className="flex justify-center text-center font-light">
                                                 {avaliacaoEmAndamento
                                                     ? `Você já avaliou ${produtosAvaliados} de ${totalProdutos} produtos.`
-                                                    : "Conte-nos sobre sua experiência com a QuimicStore."}
+                                                    : "Avalie os produtos deste pedido."}
                                             </p>
                                             <button
                                                 onClick={() => setAvaliando(true)}
