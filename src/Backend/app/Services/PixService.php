@@ -6,8 +6,6 @@ use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use chillerlan\QRCode\Common\EccLevel;
 
-use chillerlan\QRCode\Output\QROutputInterface;
-
 class PixService
 {
     private string $chavePix;
@@ -28,24 +26,23 @@ class PixService
     {
         $valorStr = number_format($valor, 2, '.', '');
 
-        // Merchant Account Information (PIX)
+        
         $gui = $this->formatarCampo('00', 'br.gov.bcb.pix');
         $chave = $this->formatarCampo('01', $this->chavePix);
         $merchantAccount = $this->formatarCampo('26', $gui . $chave);
 
-        // Additional Data Field (txid)
         $txId = preg_replace('/[^A-Za-z0-9]/', '', $txId);
         $txId = $txId === '' ? '***' : substr($txId, 0, 25);
         $additionalData = $this->formatarCampo('62', $this->formatarCampo('05', $txId));
 
         $payload =
-            $this->formatarCampo('00', '01') .          // Payload Format Indicator
-            $this->formatarCampo('01', '11') .          // Point of Initiation (estático)
+            $this->formatarCampo('00', '01') .
+            $this->formatarCampo('01', '11') .
             $merchantAccount .
-            $this->formatarCampo('52', '0000') .        // MCC
-            $this->formatarCampo('53', '986') .         // Moeda BRL
-            $this->formatarCampo('54', $valorStr) .     // Valor
-            $this->formatarCampo('58', 'BR') .          // País
+            $this->formatarCampo('52', '0000') .
+            $this->formatarCampo('53', '986') .
+            $this->formatarCampo('54', $valorStr) .
+            $this->formatarCampo('58', 'BR') .
             $this->formatarCampo('59', $this->beneficiario) .
             $this->formatarCampo('60', $this->cidade) .
             $additionalData .
@@ -67,7 +64,6 @@ class PixService
 
     private function formatarCampo(string $id, string $valor): string
     {
-        // strlen (bytes) é o correto aqui, pois o payload deve ser ASCII
         $tamanho = str_pad((string) strlen($valor), 2, '0', STR_PAD_LEFT);
         return $id . $tamanho . $valor;
     }
